@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВАС ЗАМЕТИЛИ</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #000;
+  color: #00ff41;
+  font-family: monospace;
+  text-align: center;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.main {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+h1 {
+  color: red;
+  font-size: clamp(30px, 8vw, 48px);
+  text-shadow: 0 0 15px red;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: .35; }
+}
+
+.panel {
+  background: rgba(15,0,0,.94);
+  border: 1px solid red;
+  box-shadow: 0 0 20px #900;
+  padding: 22px;
+  max-width: 430px;
+  width: 100%;
+}
+
+.warning {
+  color: #ff3333;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  background: #080808;
+  border: 1px solid #00ff41;
+  color: #00ff41;
+  font-size: 18px;
+  text-align: center;
+}
+
+button {
+  margin-top: 12px;
+  padding: 13px 25px;
+  background: #900;
+  border: 1px solid red;
+  color: white;
+  font-family: monospace;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#result {
+  color: #00ff41;
+  margin-top: 15px;
+}
+
+.support {
+  margin-top: 25px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.exit {
+  background: #222;
+  border-color: #777;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="main">
+  <h1>ВАС ЗАМЕТИЛИ</h1>
+
+  <div class="panel">
+    <h2 style="color:red">СИСТЕМНОЕ УВЕДОМЛЕНИЕ</h2>
+
+    <div class="warning">
+      Обнаружена подозрительная активность.
+      <br><br>
+      Для продолжения введите секретный код.
+      <br><br>
+      Подсказка: дата, связанная с вашим сыном.
+    </div>
+
+    <input id="code" placeholder="Введите код">
+
+    <button onclick="checkCode()">
+      ПРОВЕРИТЬ КОД
+    </button>
+
+    <div id="result"></div>
+
+    <div class="support">
+      Если хотите добровольно поддержать автора,
+      можете сделать это по договорённости.
+    </div>
+
+    <button class="exit"
+      onclick="document.body.innerHTML='<h2 style=color:lime;text-align:center;margin-top:40vh>Сеанс завершён</h2>'">
+      ВЫЙТИ
+    </button>
+
+    <p style="color:#777;font-size:10px">
+      Демонстрационный экран. Устройство не заблокировано.
+    </p>
+  </div>
+</div>
+
+<script>
+function checkCode() {
+  const value = document.getElementById("code").value;
+  const result = document.getElementById("result");
+
+  if (value === "29.08.2014") {
+    result.textContent = "КОД ПРИНЯТ. ДОСТУП ОТКРЫТ.";
+  } else {
+    result.textContent = "НЕВЕРНЫЙ КОД.";
+  }
+}
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+let drops = [];
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  drops = Array(Math.ceil(canvas.width / 15)).fill(1);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function rain() {
+  ctx.fillStyle = "rgba(0,0,0,.09)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#00ff41";
+  ctx.font = "15px monospace";
+
+  drops.forEach((y,i) => {
+    ctx.fillText(Math.random() > .5 ? "1" : "0",i*15,y*15);
+    if(y*15 > canvas.height && Math.random() > .975)
+      drops[i] = 0;
+    drops[i]++;
+  });
+
+  requestAnimationFrame(rain);
+}
+rain();
+</script>
+
+</body>
+</html>
